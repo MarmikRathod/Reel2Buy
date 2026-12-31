@@ -1,0 +1,10 @@
+{
+  "appId": "com.reel2buy.app",
+  "appName": "Reel2Buy",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
