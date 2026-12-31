@@ -1,0 +1,69 @@
+name: Build iPhone app (IPA)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Make app icons
+        run: |
+          python3 -m pip install --break-system-packages pillow || python3 -m pip install pillow
+          python3 tools/make_icons.py
+          mkdir -p assets
+          python3 -c "from PIL import Image; Image.open('www/icon-512.png').resize((1024,1024)).save('assets/icon-only.png')"
+
+      - name: Install Capacitor
+        run: |
+          npm install
+          npm install @capacitor/ios@^9.2.1
+
+      - name: Create iOS project
+        run: |
+          npx cap add ios
+          npx cap sync ios
+
+      - name: App icon
+        continue-on-error: true
+        run: npx --yes @capacitor/assets generate --ios --iconBackgroundColor '#ff2d55'
+
+      - name: Photo and camera permissions
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Take a photo of a product to find it.'" ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Choose a screenshot to find the products in it.'" ios/App/App/Info.plist || true
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry Reel2Buy.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Reel2Buy-ipa
+          path: Reel2Buy.ipa
+
+      - name: Publish to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-${{ github.run_number }}
+          name: Reel2Buy iPhone build ${{ github.run_number }}
+          files: Reel2Buy.ipa
