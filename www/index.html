@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f14">
+<title>Reel2Buy</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reel2Buy">
+<style>
+  :root{
+    --bg:#0f0f14; --card:#1a1a22; --card2:#23232e; --text:#f3f3f7; --muted:#9a9aab;
+    --accent:#ff4f8b; --accent2:#ff9a3c; --ok:#3ccf91; --line:#2c2c38;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+  body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .logo{font-weight:800;font-size:24px;letter-spacing:-.5px}
+  .logo span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .iconbtn{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;
+    width:42px;height:42px;font-size:20px;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tab{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);
+    color:var(--muted);font-weight:600;cursor:pointer;font-size:15px}
+  .tab.on{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+  input[type=text],input[type=password],input[type=url]{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--bg);color:var(--text);font-size:16px;outline:none}
+  input:focus{border-color:var(--accent)}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .btn{flex:1;padding:14px;border-radius:12px;border:0;font-weight:700;font-size:16px;cursor:pointer;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff}
+  .btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  .btn:disabled{opacity:.5}
+  .drop{border:2px dashed var(--line);border-radius:14px;padding:26px 12px;text-align:center;color:var(--muted);cursor:pointer}
+  .drop img{max-width:100%;max-height:300px;border-radius:10px;display:block;margin:0 auto}
+  .hint{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.4}
+  .status{display:flex;align-items:center;gap:10px;color:var(--muted);padding:6px 2px}
+  .spin{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .err{background:#3a1720;border:1px solid #6b2433;color:#ffc2cf;border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
+  .warn{background:#3a2d14;border:1px solid #6b5224;color:#ffe1a8;border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
+  .thumb{width:100%;max-height:320px;object-fit:cover;border-radius:14px;margin-bottom:12px}
+  .prod h3{margin:0 0 4px;font-size:18px}
+  .meta{color:var(--muted);font-size:14px;margin-bottom:10px}
+  .price{display:inline-block;background:#163326;color:var(--ok);font-weight:700;border-radius:8px;padding:3px 8px;font-size:13px;margin-right:6px}
+  .conf{display:inline-block;background:var(--card2);color:var(--muted);border-radius:8px;padding:3px 8px;font-size:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border-radius:999px;background:var(--card2);
+    border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14px;font-weight:600}
+  .chip.main{background:#fff;color:#111;border-color:#fff}
+  .sub{font-size:13px;color:var(--muted);margin:12px 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .src{display:block;color:#8ab4ff;font-size:14px;text-decoration:none;padding:6px 0;border-bottom:1px solid var(--line);word-break:break-word}
+  .src:last-child{border:0}
+  .hist{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .hist:last-child{border:0}
+  .hist small{color:var(--muted)}
+  .hidden{display:none!important}
+  label{font-size:14px;color:var(--muted);display:block;margin:12px 0 6px}
+  a.inline{color:#8ab4ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Reel<span>2Buy</span></div>
+    <button class="iconbtn" id="gear" aria-label="Settings">⚙️</button>
+  </header>
+
+  <!-- SETTINGS -->
+  <div class="card hidden" id="settings">
+    <b>Settings</b>
+    <label for="key">Google Gemini API key</label>
+    <input type="password" id="key" placeholder="Paste your key (starts with AIza…)">
+    <div class="hint">Get a free key at <a class="inline" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. It's saved only on this phone.</div>
+    <label for="model">AI model</label>
+    <input type="text" id="model" placeholder="gemini-3.8-flash">
+    <div class="row">
+      <button class="btn" id="saveSet">Save</button>
+      <button class="btn ghost" id="closeSet">Close</button>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="card" id="inputCard">
+    <div class="tabs">
+      <button class="tab on" data-t="link">🔗 Instagram link</button>
+      <button class="tab" data-t="shot">🖼️ Screenshot</button>
+    </div>
+
+    <div id="linkPane">
+      <input type="url" id="url" placeholder="https://www.instagram.com/reel/…" autocomplete="off">
+      <div class="row">
+        <button class="btn ghost" id="paste">Paste</button>
+        <button class="btn" id="goLink">Find products</button>
+      </div>
+      <div class="hint">Open the post in Instagram → Share → Copy link → paste here. Private posts won't work; use a screenshot instead.</div>
+    </div>
+
+    <div id="shotPane" class="hidden">
+      <div class="drop" id="drop">
+        <div id="dropTxt">Tap to choose a screenshot</div>
+        <img id="preview" class="hidden" alt="">
+      </div>
+      <input type="file" id="file" accept="image/*" class="hidden">
+      <div class="row"><button class="btn" id="goShot" disabled>Find products</button></div>
+      <div class="hint">Pause the reel on the product, take a screenshot, and choose it here.</div>
+    </div>
+  </div>
+
+  <div id="status" class="status hidden"><div class="spin"></div><span id="statusTxt">Working…</span></div>
+  <div id="results"></div>
+
+  <div class="card" id="histCard">
+    <b>Recent</b>
+    <div id="hist"><div class="hint">Your searches will show here.</div></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const DEFAULT_MODEL = 'gemini-3.8-flash';
+  const FALLBACK_MODELS = ['gemini-3.5-flash', 'gemini-2.5-flash'];
+
+  // ---------- storage (safe) ----------
+  const mem = {};
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v);}catch(e){ return k in mem ? mem[k] : d; } },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ mem[k] = v; } }
+  };
+
+  // ---------- settings ----------
+  const openSettings = () => { $('key').value = store.get('key',''); $('model').value = store.get('model',''); $('settings').classList.remove('hidden'); };
+  $('gear').onclick = openSettings;
+  $('closeSet').onclick = () => $('settings').classList.add('hidden');
+  $('saveSet').onclick = () => {
+    store.set('key', $('key').value.trim());
+    store.set('model', $('model').value.trim());
+    $('settings').classList.add('hidden');
+  };
+  if(!store.get('key','')) openSettings();
+
+  // ---------- tabs ----------
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    $('linkPane').classList.toggle('hidden', t.dataset.t !== 'link');
+    $('shotPane').classList.toggle('hidden', t.dataset.t !== 'shot');
+  });
+
+  // ---------- paste ----------
+  $('paste').onclick = async () => {
+    try { $('url').value = (await navigator.clipboard.readText()).trim(); }
+    catch(e){ $('url').focus(); showErr('Long-press the box and choose Paste.'); }
+  };
+
+  // ---------- screenshot ----------
+  let shot = null; // {mime, b64, dataUrl}
+  $('drop').onclick = () => $('file').click();
+  $('file').onchange = async e => {
+    const f = e.target.files[0]; if(!f) return;
+    const dataUrl = await shrink(f);
+    shot = { mime:'image/jpeg', b64:dataUrl.split(',')[1], dataUrl };
+    $('preview').src = dataUrl; $('preview').classList.remove('hidden'); $('dropTxt').classList.add('hidden');
+    $('goShot').disabled = false;
+  };
+  function shrink(file, max=1280){
+    return new Promise((res, rej) => {
+      const img = new Image(); const r = new FileReader();
+      r.onload = () => { img.src = r.result; };
+      img.onload = () => {
+        const s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = rej; r.onerror = rej; r.readAsDataURL(file);
+    });
+  }
+
+  // ---------- UI helpers ----------
+  const setStatus = t => { $('status').classList.toggle('hidden', !t); $('statusTxt').textContent = t || ''; };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function showErr(msg){ $('results').innerHTML = `<div class="err">${esc(msg)}</div>`; }
+
+  // ---------- Instagram fetch (works in the Android app) ----------
+  function igCode(url){
+    const m = url.match(/instagram\.com\/(?:[^/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+    return m ? { kind: m[1].toLowerCase() === 'reels' ? 'reel' : m[1].toLowerCase(), code: m[2] } : null;
+  }
+  async function nativeGet(url, responseType='text'){
+    const Http = window.Capacitor.Plugins.CapacitorHttp;
+    const r = await Http.get({ url, responseType,
+      headers: { 'User-Agent':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36',
+                 'Accept-Language':'en-IN,en;q=0.9' } });
+    if(r.status >= 400) throw new Error('HTTP '+r.status);
+    return r.data;
+  }
+  const decodeHtml = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+  async function fetchInstagram(url){
+    const id = igCode(url);
+    if(!id) throw new Error('That does not look like an Instagram post or reel link.');
+    let imageUrl = null, caption = '';
+    // 1) embed page usually works without login
+    try{
+      const html = await nativeGet(`https://www.instagram.com/${id.kind === 'tv' ? 'p' : id.kind}/${id.code}/embed/captioned/`);
+      let m = html.match(/class="EmbeddedMediaImage"[^>]*src="([^"]+)"/) || html.match(/<img[^>]+class="[^"]*EmbeddedMediaImage[^"]*"[^>]+src="([^"]+)"/);
+      if(m) imageUrl = decodeHtml(m[1]);
+      if(!imageUrl){ m = html.match(/"display_url\\?"\s*:\s*\\?"([^"\\]+)/); if(m) imageUrl = m[1].replace(/\\u0026/g,'&').replace(/\\\//g,'/'); }
+      const c = html.match(/<div class="Caption">([\s\S]*?)<div class="CaptionComments">/);
+      if(c) caption = decodeHtml(c[1].replace(/<[^>]+>/g,' ')).replace(/\s+/g,' ').trim();
+    }catch(e){}
+    // 2) fallback: normal page og tags
+    if(!imageUrl){
+      try{
+        const html = await nativeGet(`https://www.instagram.com/${id.kind}/${id.code}/`);
+        const m = html.match(/<meta property="og:image" content="([^"]+)"/); if(m) imageUrl = decodeHtml(m[1]);
+        const d = html.match(/<meta property="og:description" content="([^"]+)"/); if(d && !caption) caption = decodeHtml(d[1]);
+      }catch(e){}
+    }
+    if(!imageUrl) return { caption, image:null, imageUrl:null };
+    const b64 = await nativeGet(imageUrl, 'blob'); // native returns base64
+    return { caption, imageUrl, image:{ mime:'image/jpeg', b64: String(b64).replace(/^data:[^,]+,/, '') } };
+  }
+
+  // ---------- Gemini ----------
+  const PROMPT = `You are a shopping assistant for Indian users. Look at this Instagram post and identify every product a viewer might want to buy (clothes, shoes, bags, jewellery, watches, gadgets, beauty, home decor, etc.).
+For each product: work out the most likely brand and exact model/name. Use Google Search to find where it is sold online in India (Amazon.in, Flipkart, Myntra, Meesho, Ajio, Nykaa, Tata CLiQ, the brand's own site, etc.) and its current price in INR. If you cannot find the exact item, give the closest matches.
+Reply with ONLY a JSON object, no other text, in this shape:
+{"summary":"one short line about the post","products":[{"name":"","brand":"","category":"","description":"colour, material, key details","price_inr":"e.g. ₹1,299 or ₹1,000–1,500","confidence":"exact match | likely | similar","search_query":"best words to search this product","links":[{"store":"","url":"","price":""}]}]}
+Only put real product page URLs you found in links. If there are no products, return an empty products array.`;
+
+  async function askGemini(parts){
+    const key = store.get('key','');
+    if(!key){ openSettings(); throw new Error('Add your Gemini API key in Settings first.'); }
+    const models = [store.get('model','') || DEFAULT_MODEL, ...FALLBACK_MODELS].filter((v,i,a)=>v && a.indexOf(v)===i);
+    let lastErr;
+    for(const model of models){
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({ contents:[{ role:'user', parts }], tools:[{ google_search:{} }] })
+      });
+      const j = await res.json().catch(() => ({}));
+      if(res.ok) return j;
+      lastErr = j.error?.message || ('HTTP ' + res.status);
+      if(res.status === 400 && /api key/i.test(lastErr)) throw new Error('Your Gemini API key is not valid. Check it in Settings.');
+      if(res.status === 429) throw new Error('Free AI limit reached for now. Try again in a minute.');
+      if(res.status !== 404) break; // only try next model if this one doesn't exist
+    }
+    throw new Error('AI error: ' + lastErr);
+  }
+  function parseAnswer(j){
+    const cand = j.candidates?.[0];
+    const text = (cand?.content?.parts || []).map(p => p.text || '').join('');
+    let data = null;
+    const m = text.match(/\{[\s\S]*\}/);
+    if(m){ try{ data = JSON.parse(m[0]); }catch(e){} }
+    const sources = (cand?.groundingMetadata?.groundingChunks || []).map(c => c.web).filter(Boolean);
+    return { data, sources, raw:text };
+  }
+
+  // ---------- run ----------
+  async function run(mode){
+    $('results').innerHTML = '';
+    const btns = [$('goLink'), $('goShot')]; btns.forEach(b => b.disabled = true);
+    try{
+      let parts = [], thumb = null, warn = '', label = '', imageUrl = null;
+      if(mode === 'link'){
+        const url = $('url').value.trim();
+        if(!url) throw new Error('Paste an Instagram link first.');
+        label = url;
+        if(isNative){
+          setStatus('Opening the Instagram post…');
+          const ig = await fetchInstagram(url);
+          if(ig.image){
+            thumb = 'data:image/jpeg;base64,' + ig.image.b64; imageUrl = ig.imageUrl;
+            parts.push({ inline_data:{ mime_type: ig.image.mime, data: ig.image.b64 } });
+          } else warn = "Couldn't load the post's picture (it may be private). Results use the caption only — a screenshot gives better results.";
+          parts.push({ text: PROMPT + `\n\nPost link: ${url}\nCaption: ${ig.caption || '(none)'}` });
+        } else {
+          warn = "On iPhone the app can't open the Instagram post directly, so it searched Google for it. For exact results, use a screenshot.";
+          parts.push({ text: PROMPT + `\n\nNo image is attached. Use Google Search to find this Instagram post and its caption, then identify the products: ${url}` });
+        }
+      } else {
+        if(!shot) throw new Error('Choose a screenshot first.');
+        label = 'Screenshot'; thumb = shot.dataUrl;
+        parts.push({ inline_data:{ mime_type: shot.mime, data: shot.b64 } }, { text: PROMPT });
+      }
+      setStatus('Finding the products and shops…');
+      const ans = parseAnswer(await askGemini(parts));
+      setStatus('');
+      if(!ans.data) throw new Error("The AI didn't return products. Try again or use a clearer screenshot.");
+      render(ans, thumb, warn, imageUrl);
+      saveHist(label, ans, thumb);
+    }catch(e){ setStatus(''); showErr(e.message || String(e)); }
+    finally{ btns.forEach(b => b.disabled = false); if(!shot) $('goShot').disabled = true; }
+  }
+  $('goLink').onclick = () => run('link');
+  $('goShot').onclick = () => run('shot');
+  $('url').addEventListener('keydown', e => { if(e.key === 'Enter') run('link'); });
+
+  // ---------- shop links ----------
+  function storeLinks(q, cat){
+    const e = encodeURIComponent(q);
+    const list = [
+      ['Google Shopping', `https://www.google.com/search?tbm=shop&q=${e}`, true],
+      ['Amazon', `https://www.amazon.in/s?k=${e}`],
+      ['Flipkart', `https://www.flipkart.com/search?q=${e}`],
+      ['Meesho', `https://www.meesho.com/search?q=${e}`],
+      ['Myntra', `https://www.myntra.com/${q.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}`],
+      ['Ajio', `https://www.ajio.com/search/?text=${e}`],
+    ];
+    if(/beauty|makeup|skin|hair|cosmetic|fragrance|perfume/i.test(cat || '')) list.push(['Nykaa', `https://www.nykaa.com/search/result/?q=${e}`]);
+    return list;
+  }
+  const a = (href, txt, cls='chip') => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener">${txt}</a>`;
+
+  function render(ans, thumb, warn, imageUrl){
+    const d = ans.data; const prods = Array.isArray(d.products) ? d.products : [];
+    let h = '';
+    if(warn) h += `<div class="warn">${esc(warn)}</div>`;
+    if(thumb) h += `<img class="thumb" src="${esc(thumb)}" alt="">`;
+    if(d.summary) h += `<div class="meta" style="margin:-4px 2px 12px">${esc(d.summary)}</div>`;
+    if(!prods.length) h += `<div class="card">No products found in this post.</div>`;
+    prods.forEach(p => {
+      const q = p.search_query || [p.brand, p.name].filter(Boolean).join(' ');
+      h += `<div class="card prod"><h3>${esc(p.name || 'Product')}</h3>
+        <div class="meta">${esc([p.brand, p.category].filter(Boolean).join(' · '))}${p.description ? '<br>' + esc(p.description) : ''}</div>
+        ${p.price_inr ? `<span class="price">${esc(p.price_inr)}</span>` : ''}${p.confidence ? `<span class="conf">${esc(p.confidence)}</span>` : ''}`;
+      const links = (p.links || []).filter(l => /^https?:\/\//i.test(l.url || ''));
+      if(links.length){
+        h += `<div class="sub">Buy here</div><div class="chips">` +
+          links.map(l => a(l.url, `🛒 ${esc(l.store || 'Shop')}${l.price ? ' · ' + esc(l.price) : ''}`, 'chip main')).join('') + `</div>`;
+      }
+      h += `<div class="sub">Search in stores</div><div class="chips">` +
+        storeLinks(q, p.category).map(([n,u,main]) => a(u, esc(n), main && !links.length ? 'chip main' : 'chip')).join('') + `</div></div>`;
+    });
+    if(imageUrl) h += `<div class="card"><div class="chips">${a('https://lens.google.com/uploadbyurl?url=' + encodeURIComponent(imageUrl), '🔍 Search this picture in Google Lens', 'chip main')}</div></div>`;
+    if(ans.sources.length){
+      h += `<div class="card"><div class="sub" style="margin-top:0">Found on Google</div>` +
+        ans.sources.slice(0, 10).map(s => a(s.uri, esc(s.title || s.uri), 'src')).join('') + `</div>`;
+    }
+    h += `<div class="hint" style="text-align:center">AI can make mistakes — check the product and price before you buy.</div>`;
+    $('results').innerHTML = h;
+    $('results').scrollIntoView({ behavior:'smooth' });
+  }
+
+  // ---------- history ----------
+  function saveHist(label, ans, thumb){
+    const hist = store.get('hist', []);
+    hist.unshift({ label, when: Date.now(), ans });
+    store.set('hist', hist.slice(0, 15));
+    drawHist();
+  }
+  function drawHist(){
+    const hist = store.get('hist', []);
+    if(!hist.length) return;
+    $('hist').innerHTML = hist.map((x,i) => `<div class="hist" data-i="${i}"><div>${esc((x.ans.data?.products || []).map(p => p.name).slice(0,2).join(', ') || 'No products')}<br><small>${esc(x.label.slice(0,45))}</small></div><small>${new Date(x.when).toLocaleDateString()}</small></div>`).join('');
+    $('hist').querySelectorAll('.hist').forEach(el => el.onclick = () => { const x = hist[+el.dataset.i]; render(x.ans, null, '', null); });
+  }
+  drawHist();
+})();
+</script>
+</body>
+</html>
