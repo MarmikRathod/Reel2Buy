@@ -1,0 +1,13 @@
+{
+  "name": "reel2buy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Share an Instagram link or screenshot, get the products and where to buy them.",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}
